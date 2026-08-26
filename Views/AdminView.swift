@@ -25,7 +25,7 @@ struct AdminView: View {
                     VStack(spacing: 10) {
                         Text("🎉").font(.largeTitle)
                         Text("Bekleyen mekan önerisi yok.")
-                            .foregroundColor(.gray)
+                            .foregroundColor(.secondary)
                     }
                 } else {
                     List(adminVM.submissions) { sub in
@@ -149,7 +149,7 @@ struct AdminView: View {
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
-                        .background(Color.black)
+                        .background(Color.red)
                         .cornerRadius(10)
                 }
                 .buttonStyle(BorderlessButtonStyle())
@@ -157,7 +157,7 @@ struct AdminView: View {
             }
         }
         .padding(14)
-        .background(Color.white)
+        .background(Color(.secondarySystemGroupedBackground))
         .cornerRadius(16)
         .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
     }
@@ -165,21 +165,21 @@ struct AdminView: View {
     private var rejectModalView: some View {
         NavigationView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("\(selectedSubForReject?.name ?? "Mekan") İçin İşlem")
+                Text("\(selectedSubForReject?.name ?? "Mekan") Önerisini Reddet")
                     .font(.headline)
-                
+
                 Text("Kullanıcıya iletilecek notu yazabilirsiniz (opsiyonel):")
                     .font(.caption)
-                    .foregroundColor(.gray)
-                
+                    .foregroundColor(.secondary)
+
                 TextEditor(text: $rejectReason)
                     .padding(8)
                     .background(Color(.systemGray6))
                     .cornerRadius(10)
                     .frame(height: 100)
-                
+
                 Spacer()
-                
+
                 HStack(spacing: 10) {
                     Button("İptal") {
                         showRejectModal = false
@@ -189,20 +189,9 @@ struct AdminView: View {
                     .padding()
                     .background(Color(.systemGray5))
                     .cornerRadius(10)
-                    .foregroundColor(.primary)
-                    
-                    Button("Düzeltme İste") {
-                        handleRejectOrFix(isFix: true)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.orange)
-                    .foregroundColor(.white)
-                    .fontWeight(.bold)
-                    .cornerRadius(10)
-                    
+
                     Button("Reddet") {
-                        handleRejectOrFix(isFix: false)
+                        handleReject()
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
@@ -213,18 +202,18 @@ struct AdminView: View {
                 }
             }
             .padding(20)
-            .navigationBarTitle("İşlem Yap", displayMode: .inline)
+            .navigationBarTitle("Reddet", displayMode: .inline)
         }
     }
-    
-    private func handleRejectOrFix(isFix: Bool) {
+
+    private func handleReject() {
         guard let sub = selectedSubForReject,
               let adminUid = authViewModel.userSession?.uid else { return }
-        
-        adminVM.rejectOrRequestFix(sub: sub, isFix: isFix, reason: rejectReason, adminUid: adminUid) { success in
+
+        adminVM.reject(sub: sub, reason: rejectReason, adminUid: adminUid) { success in
             showRejectModal = false
             rejectReason = ""
-            alertMessage = success ? (isFix ? "Düzeltme notu iletildi." : "Öneri reddedildi.") : "Hata oluştu."
+            alertMessage = success ? "Öneri reddedildi." : "Hata oluştu."
             showAlert = true
         }
     }

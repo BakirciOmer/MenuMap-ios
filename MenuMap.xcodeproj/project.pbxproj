@@ -18,7 +18,6 @@
 		74BBFF903014C98900D74FD5 /* AuthViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74B9A61A3014C686007B716E /* AuthViewModel.swift */; };
 		74BBFF913014C9B300D74FD5 /* Place.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74B9A613301435C4007B716E /* Place.swift */; };
 		74BBFF933014CCBA00D74FD5 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BBFF923014CCB800D74FD5 /* ProfileView.swift */; };
-		74BBFF953014CD2B00D74FD5 /* Submission.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BBFF943014CD2900D74FD5 /* Submission.swift */; };
 		74BBFF973014CDE400D74FD5 /* AdminViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BBFF963014CDE100D74FD5 /* AdminViewModel.swift */; };
 		74BBFF993014CE0200D74FD5 /* AdminView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BBFF983014CDFF00D74FD5 /* AdminView.swift */; };
 		74BBFF9B3014D1F100D74FD5 /* QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BBFF9A3014D1E900D74FD5 /* QRScannerView.swift */; };
@@ -27,6 +26,7 @@
 		74BBFFA23014D4DE00D74FD5 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 74BBFFA13014D4DE00D74FD5 /* GoogleService-Info.plist */; };
 		74BBFFAA301684B800D74FD5 /* SafariView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BBFFA9301684B600D74FD5 /* SafariView.swift */; };
 		74BBFFAC30168A9700D74FD5 /* GoogleMapViewWrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BBFFAB30168A9500D74FD5 /* GoogleMapViewWrapper.swift */; };
+		74CCAA02308D240000000002 /* AppearanceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74CCAA01308D240000000001 /* AppearanceManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -38,7 +38,6 @@
 		74B9A6183014C528007B716E /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		74B9A61A3014C686007B716E /* AuthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModel.swift; sourceTree = "<group>"; };
 		74BBFF923014CCB800D74FD5 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
-		74BBFF943014CD2900D74FD5 /* Submission.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Submission.swift; sourceTree = "<group>"; };
 		74BBFF963014CDE100D74FD5 /* AdminViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminViewModel.swift; sourceTree = "<group>"; };
 		74BBFF983014CDFF00D74FD5 /* AdminView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminView.swift; sourceTree = "<group>"; };
 		74BBFF9A3014D1E900D74FD5 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
@@ -47,6 +46,7 @@
 		74BBFFA13014D4DE00D74FD5 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		74BBFFA9301684B600D74FD5 /* SafariView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariView.swift; sourceTree = "<group>"; };
 		74BBFFAB30168A9500D74FD5 /* GoogleMapViewWrapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleMapViewWrapper.swift; sourceTree = "<group>"; };
+		74CCAA01308D240000000001 /* AppearanceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceManager.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -117,7 +117,6 @@
 		74B9A60F30143523007B716E /* Models */ = {
 			isa = PBXGroup;
 			children = (
-				74BBFF943014CD2900D74FD5 /* Submission.swift */,
 				74B9A613301435C4007B716E /* Place.swift */,
 			);
 			path = Models;
@@ -152,6 +151,7 @@
 		74B9A612301435A3007B716E /* App */ = {
 			isa = PBXGroup;
 			children = (
+				74CCAA01308D240000000001 /* AppearanceManager.swift */,
 				74B9A5FC30142E8C007B716E /* MenuMapApp.swift */,
 			);
 			path = App;
@@ -244,6 +244,7 @@
 				74B9A5FF30142E8C007B716E /* ContentView.swift in Sources */,
 				74BBFF9B3014D1F100D74FD5 /* QRScannerView.swift in Sources */,
 				74B9A5FD30142E8C007B716E /* MenuMapApp.swift in Sources */,
+				74CCAA02308D240000000002 /* AppearanceManager.swift in Sources */,
 				74BBFFA03014D22C00D74FD5 /* MapView.swift in Sources */,
 				74BBFF973014CDE400D74FD5 /* AdminViewModel.swift in Sources */,
 				74BBFFAA301684B800D74FD5 /* SafariView.swift in Sources */,
@@ -253,7 +254,6 @@
 				74B9A6173014C518007B716E /* AuthView.swift in Sources */,
 				74BBFF933014CCBA00D74FD5 /* ProfileView.swift in Sources */,
 				74B9A6193014C531007B716E /* MainTabView.swift in Sources */,
-				74BBFF953014CD2B00D74FD5 /* Submission.swift in Sources */,
 				74BBFF9E3014D20F00D74FD5 /* MapViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -389,7 +389,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = MenuMap/MenuMap.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = N5Q8M2VZAV;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -406,7 +406,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.menumap.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -422,7 +422,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = MenuMap/MenuMap.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = N5Q8M2VZAV;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -439,7 +439,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.menumap.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

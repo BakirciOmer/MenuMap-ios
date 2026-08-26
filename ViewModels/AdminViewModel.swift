@@ -25,6 +25,7 @@ class AdminViewModel: ObservableObject {
     func fetchSubmissions() {
         isLoading = true
         db.collection("placeSubmissions")
+            // fix_requested artık üretilmiyor; eski kayıtlar yine de burada görünüp onay/red ile kapanabilsin diye listede tutuluyor.
             .whereField("status", in: ["pending", "fix_requested"])
             .addSnapshotListener { [weak self] snapshot, error in
                 guard let docs = snapshot?.documents else {
@@ -110,14 +111,13 @@ class AdminViewModel: ObservableObject {
         }
     }
     
-    // MARK: - REDDET VEYA DÜZELTME İSTE
-    func rejectOrRequestFix(sub: PlaceSubmission, isFix: Bool, reason: String, adminUid: String, completion: @escaping (Bool) -> Void) {
+    // MARK: - REDDET
+    func reject(sub: PlaceSubmission, reason: String, adminUid: String, completion: @escaping (Bool) -> Void) {
         actionLoadingId = sub.id
-        let statusType = isFix ? "fix_requested" : "rejected"
         let submissionRef = db.collection("placeSubmissions").document(sub.id)
-        
+
         submissionRef.updateData([
-            "status": statusType,
+            "status": "rejected",
             "adminNote": reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Belirtilmedi." : reason,
             "reviewedByUid": adminUid,
             "reviewedAt": FieldValue.serverTimestamp()

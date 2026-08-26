@@ -25,7 +25,7 @@ struct AuthView: View {
                 
                 if mode == .register {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Ad Soyad").font(.subheadline).foregroundColor(.gray)
+                        Text("Ad Soyad").font(.subheadline).foregroundColor(.secondary)
                         TextField("Ad Soyad", text: $fullName)
                             .padding()
                             .background(Color(.systemGray6))
@@ -33,7 +33,7 @@ struct AuthView: View {
                     }
                     
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Kullanıcı Adı").font(.subheadline).foregroundColor(.gray)
+                        Text("Kullanıcı Adı").font(.subheadline).foregroundColor(.secondary)
                         TextField("kullaniciadi", text: $username)
                             .autocapitalization(.none)
                             .padding()
@@ -43,7 +43,7 @@ struct AuthView: View {
                 }
                 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("E-posta").font(.subheadline).foregroundColor(.gray)
+                    Text("E-posta").font(.subheadline).foregroundColor(.secondary)
                     TextField("ornek@mail.com", text: $email)
                         .autocapitalization(.none)
                         .keyboardType(.emailAddress)
@@ -53,7 +53,7 @@ struct AuthView: View {
                 }
                 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Şifre").font(.subheadline).foregroundColor(.gray)
+                    Text("Şifre").font(.subheadline).foregroundColor(.secondary)
                     SecureField("******", text: $password)
                         .padding()
                         .background(Color(.systemGray6))
@@ -68,7 +68,7 @@ struct AuthView: View {
                 VStack(spacing: 12) {
                     HStack {
                         VStack { Divider() }
-                        Text("veya").font(.caption).foregroundColor(.gray)
+                        Text("veya").font(.caption).foregroundColor(.secondary)
                         VStack { Divider() }
                     }
                     .padding(.vertical, 10)
@@ -117,7 +117,7 @@ struct AuthView: View {
                 HStack {
                     Spacer()
                     Text(mode == .login ? "Hesabınız yok mu?" : "Zaten hesabınız var mı?")
-                        .foregroundColor(.gray)
+                        .foregroundColor(.secondary)
                     Button(action: {
                         mode = (mode == .login) ? .register : .login
                         authViewModel.errorMessage = nil
@@ -129,6 +129,17 @@ struct AuthView: View {
                     Spacer()
                 }
                 .padding(.top, 10)
+
+                // 🌗 Tema Seçimi (giriş yapmadan da kullanılabilir)
+                VStack(alignment: .leading, spacing: 10) {
+                    Label("Görünüm", systemImage: "circle.lefthalf.filled")
+                        .font(.subheadline)
+                        .fontWeight(.semibold)
+                        .foregroundColor(.secondary)
+
+                    ThemeModePicker()
+                }
+                .padding(.top, 24)
             }
             .padding(.horizontal, 24)
         }

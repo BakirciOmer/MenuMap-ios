@@ -3,31 +3,21 @@ import FirebaseAuth
 import FirebaseFirestore
 import AuthenticationServices
 
-// MARK: - Admin Düzeltme İsteği Modeli
-struct FixRequestItem: Identifiable, Hashable {
-    let id: String
-    let name: String
-    let adminNote: String
-    let city: String
-}
-
 class AuthViewModel: ObservableObject {
     @Published var userSession: FirebaseAuth.User?
     @Published var isEmailVerified = false
     @Published var errorMessage: String?
     @Published var isLoading = false
-    @Published var fixRequestsTyped: [FixRequestItem] = []
-    
+
     // Kullanıcı Profil Verileri
     @Published var fullName: String = ""
     @Published var username: String = ""
     @Published var email: String = ""
     @Published var isAdmin: Bool = false
-    
-    // Sayaçlar ve Bildirimler
+
+    // Sayaçlar
     @Published var approvedCount: Int = 0
     @Published var pendingCount: Int = 0
-    @Published var fixRequests: [[String: Any]] = []
     
     private var db = Firestore.firestore()
     
@@ -158,10 +148,10 @@ class AuthViewModel: ObservableObject {
         }
     }
     
-    // MARK: - Sayaçları ve Düzeltme Notlarını Çek
+    // MARK: - Sayaçları Çek
     func fetchUserStatsAndFixes(uid: String) {
         let db = Firestore.firestore()
-        
+
         // 1. Onaylanmış Mekanlar (places -> createdBy)
         db.collection("places")
             .whereField("createdBy", isEqualTo: uid)
@@ -171,7 +161,7 @@ class AuthViewModel: ObservableObject {
                     self?.approvedCount = snap?.documents.count ?? 0
                 }
             }
-        
+
         // 2. Bekleyen Mekanlar (placeSubmissions -> submittedByUid)
         db.collection("placeSubmissions")
             .whereField("submittedByUid", isEqualTo: uid)
@@ -181,40 +171,6 @@ class AuthViewModel: ObservableObject {
                     self?.pendingCount = snap?.documents.count ?? 0
                 }
             }
-        
-        // 3. Admin Düzeltme İsteği Bildirimleri (placeSubmissions -> submittedByUid & fix_requested)
-        db.collection("placeSubmissions")
-            .whereField("submittedByUid", isEqualTo: uid)
-            .whereField("status", isEqualTo: "fix_requested")
-            .getDocuments { [weak self] snap, _ in
-                guard let docs = snap?.documents else { return }
-                
-                let fixes = docs.map { doc -> FixRequestItem in
-                    let data = doc.data()
-                    return FixRequestItem(
-                        id: doc.documentID,
-                        name: data["name"] as? String ?? "İsimsiz Mekan",
-                        adminNote: data["adminNote"] as? String ?? "Not belirtilmedi.",
-                        city: data["city"] as? String ?? "Bilinmiyor"
-                    )
-                }
-                
-                DispatchQueue.main.async {
-                    self?.fixRequestsTyped = fixes
-                }
-            }
-    }
-    
-    // MARK: - Düzeltme Bildirimini Kapat
-    func dismissFixRequest(subId: String) {
-        let db = Firestore.firestore()
-        db.collection("placeSubmissions").document(subId).updateData(["status": "dismissed_fix"]) { [weak self] error in
-            if error == nil {
-                DispatchQueue.main.async {
-                    self?.fixRequestsTyped.removeAll { $0.id == subId }
-                }
-            }
-        }
     }
     
     // MARK: - Çıkış Yap

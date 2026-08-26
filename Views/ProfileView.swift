@@ -31,58 +31,7 @@ struct ProfileView: View {
         NavigationView {
             ScrollView {
                 VStack(spacing: 20) {
-                    
-                    // MARK: - ⚠️ Admin Düzeltme İsteği Bildirim Kartı (Tip Güvenli)
-                    if !authViewModel.fixRequestsTyped.isEmpty {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("⚠️ Önerileriniz Hakkında Bildirim")
-                                .font(.system(size: 14, weight: .bold))
-                                .foregroundColor(Color(red: 0.96, green: 0.5, blue: 0.09))
-                            
-                            ForEach(authViewModel.fixRequestsTyped) { req in
-                                HStack {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text("\(req.name) (\(req.city))")
-                                            .font(.system(size: 13, weight: .bold))
-                                            .foregroundColor(.primary)
-                                        
-                                        Text("Admin Notu: \(req.adminNote)")
-                                            .font(.system(size: 12))
-                                            .foregroundColor(.gray)
-                                    }
-                                    
-                                    Spacer()
-                                    
-                                    Button(action: {
-                                        authViewModel.dismissFixRequest(subId: req.id)
-                                    }) {
-                                        Text("Kapat")
-                                            .font(.system(size: 11, weight: .bold))
-                                            .padding(.horizontal, 10)
-                                            .padding(.vertical, 6)
-                                            .background(Color(.systemGray5))
-                                            .cornerRadius(6)
-                                            .foregroundColor(.primary)
-                                    }
-                                }
-                                .padding(10)
-                                .background(Color.white)
-                                .cornerRadius(8)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 8)
-                                        .stroke(Color(red: 1.0, green: 0.88, blue: 0.51), lineWidth: 1)
-                                )
-                            }
-                        }
-                        .padding(12)
-                        .background(Color(red: 1.0, green: 0.97, blue: 0.88))
-                        .cornerRadius(12)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(Color(red: 1.0, green: 0.88, blue: 0.51), lineWidth: 1)
-                        )
-                    }
-                    
+
                     // MARK: - Hesap Bilgileri Kartı
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Hesap Bilgileri")
@@ -96,7 +45,7 @@ struct ProfileView: View {
                                 .fontWeight(.semibold)
                             Spacer()
                             Text(authViewModel.fullName)
-                                .foregroundColor(.gray)
+                                .foregroundColor(.secondary)
                         }
                         .font(.subheadline)
                         
@@ -105,7 +54,7 @@ struct ProfileView: View {
                                 .fontWeight(.semibold)
                             Spacer()
                             Text("@\(authViewModel.username)")
-                                .foregroundColor(.gray)
+                                .foregroundColor(.secondary)
                         }
                         .font(.subheadline)
                         
@@ -114,7 +63,7 @@ struct ProfileView: View {
                                 .fontWeight(.semibold)
                             Spacer()
                             Text(authViewModel.email)
-                                .foregroundColor(.gray)
+                                .foregroundColor(.secondary)
                         }
                         .font(.subheadline)
                         
@@ -158,20 +107,33 @@ struct ProfileView: View {
                                 )
                         }
                         .padding(.top, 10)
-                        
+
                         // MARK: - Çıkış Yap Butonu
                         Button(action: { authViewModel.signOut() }) {
                             Text("Çıkış Yap")
                                 .font(.system(size: 14, weight: .bold))
-                                .foregroundColor(.white)
+                                .foregroundColor(Color(.systemBackground))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
-                                .background(Color.black)
+                                .background(Color.primary)
                                 .cornerRadius(10)
                         }
                     }
                     .padding(16)
-                    .background(Color.white)
+                    .background(Color(.secondarySystemGroupedBackground))
+                    .cornerRadius(14)
+                    .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
+
+                    // MARK: - Görünüm Kartı (Tema Seçimi)
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Görünüm")
+                            .font(.headline)
+                            .fontWeight(.bold)
+
+                        ThemeModePicker()
+                    }
+                    .padding(16)
+                    .background(Color(.secondarySystemGroupedBackground))
                     .cornerRadius(14)
                     .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
                     
@@ -187,7 +149,7 @@ struct ProfileView: View {
                         
                         Link("Gizlilik Politikası ve Kullanım Şartları", destination: URL(string: "https://gist.github.com/Omer-Bkrc/49907af2a2ed91126d5d3d522b92d176")!)
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(.secondary)
                             .underline()
                     }
                     .padding(.top, 10)
@@ -213,7 +175,7 @@ struct ProfileView: View {
                     
                     Text("Uygulama hakkındaki önerilerini veya karşılaştığın sorunları yazabilirsin.")
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
                     
                     TextEditor(text: $feedbackText)
