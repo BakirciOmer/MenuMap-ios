@@ -1,0 +1,28 @@
+workflows:
+  ios-release:
+    name: MenuMap iOS Release
+
+    instance_type: mac_mini_m2
+
+    integrations:
+      app_store_connect: codemagic
+
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.menumap.app
+
+    scripts:
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa \
+            --project "MenuMap.xcodeproj" \
+            --scheme "MenuMap"
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_app_store: false
