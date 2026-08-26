@@ -2,6 +2,14 @@ workflows:
   ios-release:
     name: MenuMap iOS Release
 
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+
     instance_type: mac_mini_m2
 
     integrations:
