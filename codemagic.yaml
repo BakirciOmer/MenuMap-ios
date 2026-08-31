@@ -4,11 +4,10 @@ workflows:
 
     triggering:
       events:
-        - push
-      branch_patterns:
-        - pattern: main
+        - tag
+      tag_patterns:
+        - pattern: 'v*.*'
           include: true
-          source: true
 
     instance_type: mac_mini_m2
 

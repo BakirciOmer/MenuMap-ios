@@ -1,6 +1,7 @@
 import SwiftUI
 import AVFoundation
 import AudioToolbox
+import PhotosUI
 
 // MARK: - SwiftUI Wrapper (Tam Ekran Olarak Sunulur)
 struct QRScannerView: UIViewControllerRepresentable {
@@ -18,7 +19,7 @@ struct QRScannerView: UIViewControllerRepresentable {
 }
 
 // MARK: - Klasik Tam Ekran QR Tarayıcı
-class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
+class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsDelegate, PHPickerViewControllerDelegate {
     var onScan: ((String) -> Void)?
     var onClose: (() -> Void)?
 
@@ -29,6 +30,7 @@ class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsD
     // Arayüz öğeleri
     private let closeButton = UIButton(type: .system)
     private let torchButton = UIButton(type: .system)
+    private let galleryButton = UIButton(type: .system)
     private let hintLabel = UILabel()
     private let maskLayer = CAShapeLayer()
     private let frameBorderLayer = CAShapeLayer()
@@ -53,6 +55,13 @@ class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsD
         let topInset = view.safeAreaInsets.top + 14
         closeButton.frame = CGRect(x: 20, y: topInset, width: buttonSize, height: buttonSize)
         torchButton.frame = CGRect(x: view.bounds.width - 20 - buttonSize, y: topInset, width: buttonSize, height: buttonSize)
+        
+        galleryButton.frame = CGRect(
+            x: (view.bounds.width - 200) / 2,
+            y: hintLabel.frame.maxY + 16,
+            width: 200,
+            height: 44
+        )
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -123,6 +132,17 @@ class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsD
         hintLabel.textAlignment = .center
         hintLabel.numberOfLines = 2
         view.addSubview(hintLabel)
+
+        // Galeriden Seç Butonu
+        galleryButton.setImage(UIImage(systemName: "photo.on.rectangle.angled"), for: .normal)
+        galleryButton.setTitle(" Galeriden QR Seç", for: .normal)
+        galleryButton.tintColor = .white
+        galleryButton.setTitleColor(.white, for: .normal)
+        galleryButton.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
+        galleryButton.backgroundColor = UIColor.white.withAlphaComponent(0.2)
+        galleryButton.layer.cornerRadius = 12
+        galleryButton.addTarget(self, action: #selector(openPhotoPicker), for: .touchUpInside)
+        view.addSubview(galleryButton)
     }
 
     @objc private func closeTapped() {
@@ -139,8 +159,55 @@ class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsD
             isTorchOn.toggle()
             torchButton.setImage(UIImage(systemName: isTorchOn ? "flashlight.on.fill" : "flashlight.off.fill"), for: .normal)
         } catch {
-            // Meşale açılamadıysa sessizce yut (buton görünümünü değiştirme)
+            // Meşale açılamadıysa sessizce yut
         }
+    }
+
+    // MARK: - Galeriden QR Seçimi
+    @objc private func openPhotoPicker() {
+        var config = PHPickerConfiguration()
+        config.filter = .images
+        config.selectionLimit = 1
+        let picker = PHPickerViewController(configuration: config)
+        picker.delegate = self
+        present(picker, animated: true)
+    }
+
+    func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+        picker.dismiss(animated: true)
+        guard let provider = results.first?.itemProvider,
+              provider.canLoadObject(ofClass: UIImage.self) else { return }
+
+        provider.loadObject(ofClass: UIImage.self) { [weak self] object, _ in
+            guard let self = self, let image = object as? UIImage else { return }
+            self.processQRCode(from: image)
+        }
+    }
+
+    private func processQRCode(from image: UIImage) {
+        guard let ciImage = CIImage(image: image) ?? (image.cgImage != nil ? CIImage(cgImage: image.cgImage!) : nil) else {
+            DispatchQueue.main.async { self.showNoQRAlert() }
+            return
+        }
+
+        let detector = CIDetector(ofType: CIDetectorTypeQRCode, context: nil, options: [CIDetectorAccuracy: CIDetectorAccuracyHigh])
+        let features = detector?.features(in: ciImage) as? [CIQRCodeFeature]
+
+        if let qrFeature = features?.first, let rawValue = qrFeature.messageString, !rawValue.isEmpty {
+            DispatchQueue.main.async {
+                self.handleScannedString(rawValue)
+            }
+        } else {
+            DispatchQueue.main.async {
+                self.showNoQRAlert()
+            }
+        }
+    }
+
+    private func showNoQRAlert() {
+        let alert = UIAlertController(title: "QR Kod Bulunamadı", message: "Seçilen fotoğrafta geçerli bir QR kod tespit edilemedi.", preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Tamam", style: .default))
+        present(alert, animated: true)
     }
 
     // MARK: - İzin Kontrolü
@@ -231,7 +298,7 @@ class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsD
     private func setupCamera() {
         // Fiziksel kamera kontrolü (simülatör koruması)
         guard let device = AVCaptureDevice.default(for: .video) else {
-            showCameraUnavailable("Bu cihazda kamera bulunamadı.")
+            showCameraUnavailable("Bu cihazda kamera bulunamadı. Galeriden QR seçebilirsiniz.")
             return
         }
 
@@ -263,12 +330,7 @@ class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsD
 
         captureSession = session
 
-        // Taramayı sadece çerçevenin içiyle sınırla
-        if let converted = previewLayer?.metadataOutputRectConverted(fromLayerRect: scanWindowRect) {
-            metadataOutput.rectOfInterest = converted
-        }
-
-        // Kamerayı arka planda başlat (UI bloklanmasın)
+        // Taramayı tüm kamera görüntüsü üzerinde etkinleştir (rectOfInterest kısıtlaması olmadan)
         DispatchQueue.global(qos: .userInitiated).async {
             session.startRunning()
         }
@@ -280,21 +342,36 @@ class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsD
 
     private func stopSession() {
         guard let session = captureSession, session.isRunning else { return }
-        session.stopRunning()
+        DispatchQueue.global(qos: .userInitiated).async {
+            session.stopRunning()
+        }
     }
 
-    // MARK: - QR Okunduğunda
+    // MARK: - Kamera ile QR Okunduğunda
 
     func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
         guard !hasScanned,
               let object = metadataObjects.first as? AVMetadataMachineReadableCodeObject,
               object.type == .qr,
-              let value = object.stringValue else { return }
+              let rawValue = object.stringValue else { return }
 
+        handleScannedString(rawValue)
+    }
+
+    // MARK: - Ortak QR Verisi İşleme & Yönlendirme
+
+    private func handleScannedString(_ rawValue: String) {
+        guard !hasScanned else { return }
         hasScanned = true
         stopSession()
 
-        // Titreşim + başarı hissi
+        var value = rawValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Eğer QR kodu sadece alan adı içeriyorsa (örn: qr.menu.com/123), otomatik https:// ekle
+        if !value.lowercased().hasPrefix("http://") && !value.lowercased().hasPrefix("https://") {
+            value = "https://" + value
+        }
+
+        // Titreşim + ses
         AudioServicesPlaySystemSound(SystemSoundID(kSystemSoundID_Vibrate))
         UINotificationFeedbackGenerator().notificationOccurred(.success)
 
